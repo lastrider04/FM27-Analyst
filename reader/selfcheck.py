@@ -15,6 +15,45 @@ from .profile import UnknownBuild, adopt, known_builds, load_profile, load_profi
 
 MIN_PLAYERS = 11
 
+# Each profile vtable and the class FM27 names it with (MSVC RTTI), and its base offset. A patch can move one class
+# but not another: the 1 Dec 2026 patch moved results and competitions, so the squad still read fine while every
+# past fixture and match silently vanished. Checking the names catches that, even on a new save with no results yet.
+EXPECTED_CLASSES = {
+    "squad_player": (".?AVMATCH_PLAYER@simatch@@", 0),
+    "person": (".?AVACTUAL_PLAYER@db@@", 648),
+    "club": (".?AVTEAM@db@@", 0),
+    "fixture": (".?AVBASIC_SCORELINE@SCORELINE@db@@", 0),
+    "scheduled_fixture": (".?AVFIXTURE@sicomps@@", 0),
+    "competition": (".?AVFIXTURE_NAME@db@@", 0),
+    "match_stats": (".?AVGAME_MATCH_PLAYER_STATS@@", 0),
+}
+
+
+def _wrong_classes(proc: GameProcess, profile: dict) -> list[str] | None:
+    """Profile vtables that aren't the class they should be, read from the running game's RTTI.
+    None for profiles of games these names weren't checked on (FM26), so the check is skipped there."""
+    from .memory import Memory
+    if "FM27" not in str(profile.get("game_version", "")):
+        return None
+    try:
+        base = proc.module(profile["module"]).base
+    except Exception:       # noqa: BLE001 - attach problems show up in the other checks
+        return None
+    mem, bad = Memory(proc), []
+    for key, (want, want_off) in EXPECTED_CLASSES.items():
+        rva = (profile.get(key) or {}).get("vtable_rva")
+        if rva is None:
+            continue
+        rva = int(rva, 0) if isinstance(rva, str) else int(rva)
+        col = mem.ptr(base + rva - 8)
+        name = off = None
+        if col and mem.u32(col) == 1:
+            off, td = mem.u32(col + 4), mem.u32(col + 12)
+            name = mem.utf8(base + td + 16, 120) if td else None
+        if name != want or off != want_off:
+            bad.append(f"{key} is {name or 'not a class'}" + (f" (base offset {off})" if name == want else ""))
+    return bad
+
 
 def self_check(proc: GameProcess, club_id: int | None) -> dict:
     """{status: ok | unknown_build | failed, build_id, checks: [{name, ok, detail}], seconds}"""
@@ -56,6 +95,10 @@ def _run_checks(proc: GameProcess, club_id: int | None, profile: dict, build: st
     def add(name, ok, detail=""):
         checks.append({"name": name, "ok": bool(ok), "detail": detail})
         return ok
+
+    bad = _wrong_classes(proc, profile)
+    if bad is not None:
+        add("class addresses match", not bad, "; ".join(bad) if bad else f"{len(EXPECTED_CLASSES)} classes found by name")
 
     from .matches import game_date
     try:

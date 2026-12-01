@@ -159,3 +159,35 @@ def test_a_forced_check_during_a_check_runs_afterwards(monkeypatch):
     assert h.recheck and not started
     h._run()                             # the running check finishes...
     assert started == [(True,)]          # ...and the forced one starts
+
+
+def test_class_check_names_moved_vtables():
+    """A profile whose fixture vtable no longer names BASIC_SCORELINE is flagged (the 1 Dec 2026 patch)."""
+    import struct
+    from types import SimpleNamespace
+    from reader import selfcheck as sc
+
+    base, mem = 0x10000000, {}
+
+    def put(addr, data):
+        for i, b in enumerate(data):
+            mem[addr + i] = b
+
+    def vtable(rva, name, off, slot):
+        col, td = base + 0x900000 + slot * 0x100, 0x800000 + slot * 0x100
+        put(base + rva - 8, struct.pack("<Q", col))
+        put(col, struct.pack("<IIII", 1, off, 0, td))
+        put(base + td + 16, name.encode() + b"\0")
+
+    profile = {"game_version": "FM27 (test)", "module": "game_plugin.dll"}
+    for i, (key, (name, off)) in enumerate(sc.EXPECTED_CLASSES.items()):
+        rva = 0x4000000 + i * 0x1000
+        vtable(rva, name, off, i)
+        profile[key] = {"vtable_rva": hex(rva)}
+    proc = SimpleNamespace(module=lambda n: SimpleNamespace(base=base),
+                           read=lambda a, n: bytes(mem.get(a + i, 0) for i in range(n)))
+    assert sc._wrong_classes(proc, profile) == []
+
+    profile["fixture"]["vtable_rva"] = hex(0x4000000 + 0x10)      # 16 bytes off: no locator there
+    assert sc._wrong_classes(proc, profile) == ["fixture is not a class"]
+    assert sc._wrong_classes(proc, {**profile, "game_version": "FM26"}) is None

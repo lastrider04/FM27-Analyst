@@ -2,6 +2,7 @@
 
 [Guide index](../README.md#guide) · [Releases](https://github.com/lastrider04/FM27-Analyst/releases)
 
+- [1.0.3e: works with the 1 December FM27 update](#103e-works-with-the-1-december-fm27-update) (1 December 2026)
 - [1.0.3d: remote play tidy-ups](#103d-remote-play-tidy-ups) (21 November 2026)
 - [1.0.3c: Google sign-in fix](#103c-google-sign-in-fix) (20 November 2026)
 - [1.0.3b: Tactics on the phone, and TE in team selection](#103b-tactics-on-the-phone-and-te-in-team-selection) (20 November 2026)
@@ -11,6 +12,17 @@
 - [1.0.2b: filters and stars](#102b-filters-and-stars) (15 November 2026)
 - [1.0.2: out of beta](#102-out-of-beta) (14 November 2026)
 - [Earlier: the 1.0.0 betas](#earlier-the-100-betas)
+
+## 1.0.3e: works with the 1 December FM27 update
+Update the usual way: quit the app, extract the new version over your existing folder (your `data\` folder is kept),
+and run `install.bat` again.
+
+- **Works with FM27 build `deb7138924af`** (the 1 December update). The update moved the game's results and
+  competitions, so on this build 1.0.3d still read your squad but found **no results and no matches**: the Overview,
+  Fixtures, match reports and form stopped updating. 1.0.3e reads them again. Your next capture fills in every match
+  played since the update, as long as FM27 still has it in memory.
+- **A safer check after game updates.** When FM27 updates, the app now also checks that every part of the game it
+  reads is still where it expects, so a half-matching update is caught and reported instead of silently missing data.
 
 ## 1.0.3d: remote play tidy-ups
 Update the usual way: quit the app, extract the new version over your existing folder (your `data\` folder is kept),

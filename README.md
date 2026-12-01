@@ -77,7 +77,7 @@ The full walkthrough is in [Installation](docs/guide/installation.md) and [Getti
 
 ## Requirements
 - **Windows** 10 or 11.[^platforms]
-- **Football Manager 27** (PC), tested on the release build (`e6edaa71ecd9`), the 11 November update (`f2bf83294162`) and the latest update (`df0c5c4104b2`). After a game patch it tries its existing offsets and carries on if they still fit; otherwise it tells you it needs an update; see [Troubleshooting](docs/guide/troubleshooting.md#fm27-has-been-updated-banner).
+- **Football Manager 27** (PC), tested on the release build (`e6edaa71ecd9`), the November updates (`f2bf83294162`, `df0c5c4104b2`, `a80b7a733c8d`) and the 1 December update (`deb7138924af`). After a game patch it tries its existing offsets and carries on if they still fit; otherwise it tells you it needs an update; see [Troubleshooting](docs/guide/troubleshooting.md#fm27-has-been-updated-banner).
 - **Python** 3.10 or newer.
 - **Edge or Chrome** (Edge comes with Windows).
 
