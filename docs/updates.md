@@ -2,6 +2,7 @@
 
 [Guide index](../README.md#guide) · [Releases](https://github.com/lastrider04/FM27-Analyst/releases)
 
+- [1.0.3f: works with the 24 December FM27 update](#103f-works-with-the-24-december-fm27-update) (24 December 2026)
 - [1.0.3e: works with the 1 December FM27 update](#103e-works-with-the-1-december-fm27-update) (1 December 2026)
 - [1.0.3d: remote play tidy-ups](#103d-remote-play-tidy-ups) (21 November 2026)
 - [1.0.3c: Google sign-in fix](#103c-google-sign-in-fix) (20 November 2026)
@@ -12,6 +13,13 @@
 - [1.0.2b: filters and stars](#102b-filters-and-stars) (15 November 2026)
 - [1.0.2: out of beta](#102-out-of-beta) (14 November 2026)
 - [Earlier: the 1.0.0 betas](#earlier-the-100-betas)
+
+## 1.0.3f: works with the 24 December FM27 update
+Update the usual way: quit the app, extract the new version over your existing folder (your `data\` folder is kept),
+and run `install.bat` again.
+
+- **Works with FM27 build `038b16511c29`** (the 24 December update). On this build 1.0.3e says it doesn't recognise
+  the game and pauses captures, so nothing wrong was stored. 1.0.3f reads your squad, results and match stats again.
 
 ## 1.0.3e: works with the 1 December FM27 update
 Update the usual way: quit the app, extract the new version over your existing folder (your `data\` folder is kept),
